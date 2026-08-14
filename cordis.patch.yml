@@ -1,0 +1,14 @@
+# Mount the dsh-bell plugin into the HOST composition.
+#
+# The plugin uses host-plane services (`agents`, `shell`) and listens to
+# process-global events, so it belongs in the host patch layer — either the
+# profile's `cordis.patch.yml` or the home-level `$DSH_HOME/cordis.patch.yml`
+# — NOT in an agent preset.
+#
+# Install first:  dsh plugin --profile web add github:HanaAyane/dsh-bell
+# Then save this file as `$DSH_HOME/cordis.patch.yml` (or merge it into your
+# existing one) and restart the profile.
+
+- insert:
+    - id: bell
+      name: 'dsh-bell'
