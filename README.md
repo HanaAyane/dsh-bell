@@ -12,7 +12,7 @@ An installable [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harnes
   | Task complete | root agent turns `idle` after a normal completion | `Funk` |
   | Task error | root agent `agent/error` | `Sosumi` |
   | Needs confirmation | `approval/request` (actual prompt only) | `Submarine` |
-- **Settings page** (Settings → Bell): enable switch, volume slider, and a per-state sound picker. Settings persist in the user settings document.
+- **Settings page** (Settings → 提示音): enable switch, volume slider, and a per-state sound picker. Settings persist in the user settings document.
 - **Custom audio files**: pick any audio file from a native file dialog; it is copied into `~/.dsh/dynamic-plugin-sounds/` so the original can move or be deleted without breaking playback.
 - **Preview**: changing a sound plays it immediately.
 - **Sensibly silent for** subagent completions, cancelled tasks, and auto-approved/auto-rejected actions.
@@ -33,11 +33,11 @@ Then mount it in the host patch layer. Save the provided [`cordis.patch.yml`](co
       name: 'dsh-bell'
 ```
 
-Restart the profile (`dsh web`). The plugin registers a "Bell" section in **Settings**.
+Restart the profile (`dsh web`). The plugin registers a "提示音" section in **Settings**.
 
 ## Configure
 
-Open **Settings → Bell**. Changes are saved immediately to the durable user settings (`$DSH_HOME/settings.yaml` under the `bell:` section):
+Open **Settings → 提示音**. Changes are saved immediately to the durable user settings (`$DSH_HOME/settings.yaml` under the `bell:` section):
 
 ```yaml
 bell:
