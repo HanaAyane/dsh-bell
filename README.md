@@ -69,11 +69,11 @@ Turn-outcome detection: `agent/error` marks an errored turn, `agent/turn-stoppin
 
 ## Sound palette
 
-System keys map to macOS `/System/Library/Sounds/*.aiff`: `Ping`, `Glass`, `Submarine`, `Pop`, `Purr`, `Tink`, `Hero`, `Sosumi`, `Basso`, `Blow`, `Bottle`, `Frog`, `Funk`, `Morse`.
+System keys map to the **bundled** copy of the macOS system sounds (`sounds/*.aiff`, shipped with the plugin): `Ping`, `Glass`, `Submarine`, `Pop`, `Purr`, `Tink`, `Hero`, `Sosumi`, `Basso`, `Blow`, `Bottle`, `Frog`, `Funk`, `Morse`. The plugin plays its own copies, so it does not depend on the macOS system sounds existing.
 
 ## Platform notes
 
-- **macOS**: `afplay` (plays system `.aiff` and any audio file).
+- **macOS**: `afplay` (plays the bundled `.aiff` and any audio file).
 - **Linux**: falls back to `paplay` / `aplay`.
 - **Windows**: not handled (terminal-bell fallback).
 
@@ -82,6 +82,7 @@ System keys map to macOS `/System/Library/Sounds/*.aiff`: `Ping`, `Glass`, `Subm
 ```
 lib/index.js        Host half (ESM plugin: exports `apply`)
 lib/client.js       Client half (module-loader bundle: exports `apply` + `inject`)
+sounds/             Bundled macOS system sounds (.aiff), copied from /System/Library/Sounds
 cordis.patch.yml    Host-composition mount snippet
 package.json        Package metadata (`main`, `dsh.client`, peer deps)
 README.md           This file
