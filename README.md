@@ -1,31 +1,54 @@
-# dsh-bell
+<p align="center">
+  <img src="./assets/readme/hero.svg" width="100%" alt="dsh-bell：给 DeepSeek Harness 加一声提醒。任务完成用 Funk，任务出错用 Sosumi，需要确认用 Submarine。">
+</p>
 
-> 中文摘要：一个可安装的 DeepSeek Harness 插件，在「任务完成 / 任务出错 / 需要确认」三种状态分别播放不同的提示音，支持自定义音频文件（弹窗选择并复制到插件目录），持久化配置，并排除子代理完成、取消任务和自动放行的误报。
+<p align="center">
+  <strong>让任务继续，把注意力留给别处。</strong><br>
+  为 DeepSeek Harness 的完成、出错与待确认状态，配上不同的提示音。
+</p>
 
-An installable [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) plugin that plays a distinct notification sound when a conversation task **completes**, **errors**, or **needs your confirmation** — so you can step away and hear when the agent is done or needs you.
+<p align="center">
+  <a href="#快速开始">快速开始</a> ·
+  <a href="#设置你的声音">设置声音</a> ·
+  <a href="#平台支持">平台支持</a> ·
+  <a href="./LICENSE">MIT License</a>
+</p>
 
-## Features
+---
 
-- **Three independent sounds**, one per state, with durable settings:
-  | State | Trigger | Default |
-  |---|---|---|
-  | Task complete | root agent turns `idle` after a normal completion | `Funk` |
-  | Task error | root agent `agent/error` | `Sosumi` |
-  | Needs confirmation | `approval/request` (actual prompt only) | `Submarine` |
-- **Settings page** (Settings → 提示音): enable switch, volume slider, and a per-state sound picker. Settings persist in the user settings document.
-- **Custom audio files**: pick any audio file from a native file dialog; it is copied into `~/.dsh/dynamic-plugin-sounds/` so the original can move or be deleted without breaking playback.
-- **Preview**: changing a sound plays it immediately.
-- **Sensibly silent for** subagent completions, cancelled tasks, and auto-approved/auto-rejected actions.
+## 三种状态，听声就知道
 
-## Install
+**dsh-bell** 是 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 的 Web 插件。安装后，在 **Settings → 提示音** 中分别设置三种声音，无需一直盯着对话窗口。
 
-No npm publish required — install straight from GitHub:
+| 提醒状态 | 默认声音 · 原始音频 |
+| --- | --- |
+| ✓ 任务完成 | [Funk](./sounds/Funk.aiff) |
+| ! 任务出错 | [Sosumi](./sounds/Sosumi.aiff) |
+| ? 需要确认 | [Submarine](./sounds/Submarine.aiff) |
+
+完成与出错提醒在主代理回到空闲状态时播放；确认提醒在出现人工审批请求时播放。
+
+子代理完成、取消任务，以及由宿主自动批准或拒绝、未进入人工确认流程的操作，保持安静。
+
+**独立选音** · **音量调节** · **修改即试听** · **自定义音频** · **持久保存**
+
+## 快速开始
+
+需要先安装支持动态插件的 DeepSeek Harness，并使用 **Web profile**。音频由运行 DSH 的主机播放；远程访问时，声音不会自动转到浏览器所在设备。使用前可查看下方[平台支持](#平台支持)。
+
+### 1. 安装插件
+
+直接从 GitHub 安装：
 
 ```sh
 dsh plugin --profile web add github:HanaAyane/dsh-bell
 ```
 
-Then mount it in the host patch layer. Save the provided [`cordis.patch.yml`](cordis.patch.yml) as `$DSH_HOME/cordis.patch.yml` (or merge its `insert` block into your existing one):
+私有仓库需要安装环境具备相应的 GitHub 访问权限。
+
+### 2. 挂载到宿主
+
+将以下内容加入 `$DSH_HOME/cordis.patch.yml`。仓库中也提供了可参考的 [cordis.patch.yml](./cordis.patch.yml)：
 
 ```yaml
 - insert:
@@ -33,62 +56,95 @@ Then mount it in the host patch layer. Save the provided [`cordis.patch.yml`](co
       name: 'dsh-bell'
 ```
 
-Restart the profile (`dsh web`). The plugin registers a "提示音" section in **Settings**.
+已有配置时合并此条目，保留原有插件。挂载位置是 **host patch 层**，不是 agent preset。
 
-## Configure
+### 3. 听到第一声
 
-Open **Settings → 提示音**. Changes are saved immediately to the durable user settings (`$DSH_HOME/settings.yaml` under the `bell:` section):
+重启 Web profile：
+
+```sh
+dsh web
+```
+
+打开 **Settings → 提示音**，确认已启用、音量大于 0，再切换一次“任务完成”的音色，即可试听。
+
+## 设置你的声音
+
+三个状态可以各选一个音色，也可以使用自己的音频。在启用状态下，切换音色会试听对应声音；调节音量会试听“任务完成”的声音。
+
+### 内置 14 种音色
+
+`Ping` · `Glass` · `Submarine` · `Pop` · `Purr` · `Tink` · `Hero`<br>
+`Sosumi` · `Basso` · `Blow` · `Bottle` · `Frog` · `Funk` · `Morse`
+
+音频随插件保存在 [sounds/](./sounds/)，来源为 macOS 系统提示音。实际选音与音量支持取决于[平台播放器](#平台支持)。
+
+### 换成自己的音频
+
+1. 在任意状态的下拉菜单中选择 **自定义文件…**。
+2. 点击 **选择文件…**，选取一段音频。
+3. 插件将文件复制到 DSH 主机的 `~/.dsh/dynamic-plugin-sounds/`，并保存新路径。
+
+之后移动或删除原文件，都不会影响已导入的副本。建议使用短音频；单次上传上限约为 **9 MiB**（解码后），可播放格式取决于主机播放器。
+
+<details>
+<summary><strong>手动配置与默认值</strong></summary>
+
+设置保存在 `$DSH_HOME/settings.yaml` 的 `bell` 字段中，界面修改会持久保存；也可以直接编辑该文件，插件会监听配置变化。
 
 ```yaml
 bell:
   enabled: true
-  volume: 1
-  complete: Funk          # a system-sound key…
+  volume: 1              # 0–1，对应 0%–100%
+  complete: Funk
   error: Sosumi
-  approval: /Users/you/.dsh/dynamic-plugin-sounds/my-sound-abc.mp3   # …or a custom file path
+  approval: Submarine
 ```
 
-You can also edit that file directly; the plugin hot-reloads it.
+三个声音字段接受内置音色名称或 DSH 主机上的音频文件路径。导入自定义音频后，界面会自动保存副本的路径。
 
-## Custom audio files
+</details>
 
-For any state, choose **Custom file…** in its sound picker, then **选择文件…** to open a native file dialog. The file is read in the browser, POSTed to the host route `/dsh-bell/import`, decoded, and written to:
+## 平台支持
 
-```
-~/.dsh/dynamic-plugin-sounds/<sanitized-name>-<timestamp>.<ext>
-```
+声音由宿主上的本地播放器输出，各平台支持如下。
 
-Playback then uses that copy, so the original file can be moved or deleted freely.
+| 平台 | 播放方式 | 当前能力 |
+| --- | --- | --- |
+| macOS | `afplay` | 内置音色、自定义音频与音量控制；格式需由播放器支持 |
+| Linux | `paplay` → `aplay` → `tput bel` | 降级提示；当前使用固定系统音频，不应用所选音色、自定义文件或音量 |
+| Windows | `ffplay`（FFmpeg） | 内置音色、自定义音频与音量控制；需将 `ffplay` 加入 DSH 进程的 `PATH` |
 
-## How it works
+Linux 的降级路径依赖相应播放器及系统音频文件存在。配置界面中的选项不代表每个平台都已完整实现。
 
-- **`lib/index.js`** (host): registers the `bell` settings namespace, listens to `agent/status` / `agent/error` / `agent/turn-stopping` / `approval/request`, plays the sound through the `shell` service (`afplay` on macOS), and serves the `/dsh-bell/import` upload route through `webServer`.
-- **`lib/client.js`** (browser): renders the settings page, reads/writes the namespace via `settingsScope`, and uploads custom files with `fetch`.
+**Windows 准备：** 安装包含 `ffplay.exe` 的 FFmpeg 发行包，将其 `bin` 目录加入 `PATH`，然后在用于启动 DSH 的终端中确认：
 
-Turn-outcome detection: `agent/error` marks an errored turn, `agent/turn-stopping` marks a normal completion, and `agent/status → idle` emits exactly one sound (or none — a cancelled turn fires *neither* of the first two). Only **root** agents chime, so subagent completions never do.
-
-## Sound palette
-
-System keys map to the **bundled** copy of the macOS system sounds (`sounds/*.aiff`, shipped with the plugin): `Ping`, `Glass`, `Submarine`, `Pop`, `Purr`, `Tink`, `Hero`, `Sosumi`, `Basso`, `Blow`, `Bottle`, `Frog`, `Funk`, `Morse`. The plugin plays its own copies, so it does not depend on the macOS system sounds existing.
-
-## Platform notes
-
-- **macOS**: `afplay` (plays the bundled `.aiff` and any audio file).
-- **Linux**: falls back to `paplay` / `aplay`.
-- **Windows**: not handled (terminal-bell fallback).
-
-## Repository layout
-
-```
-lib/index.js        Host half (ESM plugin: exports `apply`)
-lib/client.js       Client half (module-loader bundle: exports `apply` + `inject`)
-sounds/             Bundled macOS system sounds (.aiff), copied from /System/Library/Sounds
-cordis.patch.yml    Host-composition mount snippet
-package.json        Package metadata (`main`, `dsh.client`, peer deps)
-README.md           This file
-LICENSE             MIT
+```powershell
+ffplay -version
 ```
 
-## License
+修改 `PATH` 后重新打开终端并重启 DSH。播放时不显示视频窗口；如果找不到播放器，宿主日志会记录 `[bell] play failed`。
 
-[MIT](LICENSE)
+<details>
+<summary><strong>工作原理与源码入口</strong></summary>
+
+主代理的完成与错误事件先记录结果，待 `agent/status` 变为 `idle` 时播放一次；错误优先于完成。取消任务没有正常完成或错误标记时不播放。人工审批通过 `approval/request` 触发提醒。
+
+| 文件 | 职责 |
+| --- | --- |
+| [lib/index.js](./lib/index.js) | 注册 `bell` 配置、监听事件、调用播放器、提供设置与音频导入接口 |
+| [lib/client.js](./lib/client.js) | 渲染“提示音”设置页，通过 HTTP 读取和更新配置、上传音频 |
+| [sounds/](./sounds/) | 随插件分发的 `.aiff` 音频 |
+| [cordis.patch.yml](./cordis.patch.yml) | 宿主挂载示例 |
+| [package.json](./package.json) | 插件入口、Web 客户端声明与依赖范围 |
+
+设置接口为 `/dsh-bell/settings`，音频导入接口为 `/dsh-bell/import`。页面顶部的波形取自三种默认音频，并分别归一化，用于展示各自的声音轮廓。
+
+</details>
+
+---
+
+**A little sound, a little less waiting.**<br>
+Notification sounds for DeepSeek Harness — task complete, task error, and approval needed.
+
+代码采用 [MIT License](./LICENSE)。内置音频来源见上文说明。
