@@ -48,7 +48,21 @@ dsh plugin --profile web add github:HanaAyane/dsh-bell
 
 ### 2. 挂载到宿主
 
-将以下内容加入 `$DSH_HOME/cordis.patch.yml`。仓库中也提供了可参考的 [cordis.patch.yml](./cordis.patch.yml)：
+推荐让插件自挂载：把 `dsh-bell` 加进 Web profile 的 `dsh.profile.bundles`（`$DSH_HOME/profiles/web/package.json`）：
+
+```json
+{
+  "dsh": {
+    "profile": {
+      "bundles": ["@deepseek-ai/dsh-base", "@deepseek-ai/dsh-web-app", "dsh-bell"]
+    }
+  }
+}
+```
+
+插件通过 `package.json` 里的 `dsh.bundle.patch` 指向自带的 [cordis.patch.yml](./cordis.patch.yml)，无需再手写挂载条目。已有列表时保留原有 bundle，只追加 `dsh-bell`。
+
+也可以手动挂载：把下面这段合并进 **profile patch** `$DSH_HOME/profiles/<profile>/cordis.patch.yml`：
 
 ```yaml
 - insert:
@@ -56,7 +70,9 @@ dsh plugin --profile web add github:HanaAyane/dsh-bell
       name: 'dsh-bell'
 ```
 
-已有配置时合并此条目，保留原有插件。挂载位置是 **host patch 层**，不是 agent preset。
+> **不要挂到 `$DSH_HOME/cordis.patch.yml`。** home 层在 profile 层之后应用，会整体覆盖同 id 条目的 `config`，于是 Settings → 提示音 的任何修改都会被拒绝保存（`Configuration for "bell" is overridden by a home patch or command-line overlay`）。`--patch` 命令行覆盖层同理。
+
+挂载位置是宿主 composition 层，不是 agent preset。
 
 ### 3. 听到第一声
 
@@ -90,18 +106,22 @@ dsh web
 <details>
 <summary><strong>手动配置与默认值</strong></summary>
 
-设置保存在 `$DSH_HOME/settings.yaml` 的 `bell` 字段中，界面修改会持久保存；也可以直接编辑该文件，插件会监听配置变化。
+设置是这个 Loader 入口（id `bell`）的配置。界面修改会立即持久保存到 profile patch（`$DSH_HOME/profiles/<profile>/cordis.patch.yml`）：
 
 ```yaml
-bell:
-  enabled: true
-  volume: 1              # 0–1，对应 0%–100%
-  complete: Funk
-  error: Sosumi
-  approval: Submarine
+- id: bell
+  name: dsh-bell
+  config:
+    enabled: true
+    volume: 1              # 0–1，对应 0%–100%
+    complete: Funk
+    error: Sosumi
+    approval: Submarine
 ```
 
-三个声音字段接受内置音色名称或 DSH 主机上的音频文件路径。导入自定义音频后，界面会自动保存副本的路径。
+也可以直接编辑 profile patch，插件会跟随配置变化。三个声音字段接受内置音色名称或 DSH 主机上的音频文件路径；导入自定义音频后，界面会自动保存副本的路径。
+
+DSH 0.1.7 起不再使用 `$DSH_HOME/settings.yaml` 存放设置：该文件只会在启动时导入一次并改名为 `settings.yaml.imported`。导入走的是同一条入口配置通路，因此用 home 层挂载时其中的 `bell` 字段会被拒绝导入（宿主日志记录 `settings: section bell of ... was not imported`）。
 
 </details>
 
@@ -135,10 +155,10 @@ ffplay -version
 | [lib/index.js](./lib/index.js) | 注册 `bell` 配置、监听事件、调用播放器、提供设置与音频导入接口 |
 | [lib/client.js](./lib/client.js) | 渲染“提示音”设置页，通过 HTTP 读取和更新配置、上传音频 |
 | [sounds/](./sounds/) | 随插件分发的 `.aiff` 音频 |
-| [cordis.patch.yml](./cordis.patch.yml) | 宿主挂载示例 |
-| [package.json](./package.json) | 插件入口、Web 客户端声明与依赖范围 |
+| [cordis.patch.yml](./cordis.patch.yml) | 自挂载 bundle patch（由 `dsh.bundle.patch` 引用） |
+| [package.json](./package.json) | 插件入口、bundle 自挂载、Web 客户端声明与依赖范围 |
 
-设置接口为 `/dsh-bell/settings`，音频导入接口为 `/dsh-bell/import`。页面顶部的波形取自三种默认音频，并分别归一化，用于展示各自的声音轮廓。
+设置接口为 `/dsh-bell/settings`，音频导入接口为 `/dsh-bell/import`。
 
 </details>
 

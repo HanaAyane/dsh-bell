@@ -1,13 +1,21 @@
-# Mount the dsh-bell plugin into the HOST composition.
+# dsh-bell bundle patch: mounts the plugin into a profile layer stack.
 #
-# The plugin uses host-plane services (`agents`, `shell`) and listens to
-# process-global events, so it belongs in the host patch layer — either the
-# profile's `cordis.patch.yml` or the home-level `$DSH_HOME/cordis.patch.yml`
-# — NOT in an agent preset.
+# This file is applied automatically when `dsh-bell` is listed in the profile's
+# `dsh.profile.bundles` (see package.json -> "dsh": { "bundle": { "patch": ... } }).
+# Bundle layers stack BEFORE the profile patch, so the entry's `config` stays
+# writable from Settings -> 提示音.
 #
-# Install first:  dsh plugin --profile web add github:HanaAyane/dsh-bell
-# Then save this file as `$DSH_HOME/cordis.patch.yml` (or merge it into your
-# existing one) and restart the profile.
+# Manual alternative: merge the block below into the PROFILE patch
+# `$DSH_HOME/profiles/<profile>/cordis.patch.yml`.
+#
+# Do NOT mount it from the home-level `$DSH_HOME/cordis.patch.yml`: that layer
+# applies AFTER the profile patch and replaces the whole config of the same id,
+# so every settings write is refused with
+#   Configuration for "bell" is overridden by a home patch or command-line overlay
+#
+# Either way the mount lives in the host composition, NOT in an agent preset:
+# the plugin uses host-plane services (`agents`, `shell`) and listens to
+# process-global events.
 
 - insert:
     - id: bell
