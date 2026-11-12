@@ -1,10 +1,13 @@
 {
   "name": "dsh-bell",
-  "version": "1.1.2",
+  "version": "1.1.3",
   "description": "Notification sounds for DeepSeek Harness: distinct chimes for task complete, task error, and approval-needed, with a settings page and silent handling for subagents, cancels, and auto-approved actions.",
   "license": "MIT",
   "type": "module",
   "main": "lib/index.js",
+  "scripts": {
+    "test": "node --test"
+  },
   "exports": {
     ".": "./lib/index.js",
     "./client": "./lib/client.js",
